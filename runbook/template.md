@@ -232,8 +232,12 @@ sudo journalctl -b -u 'desktop-*' --no-pager
 ## 12. Open items
 
 <!-- FILL: what is still unverified. Be honest here; "probably fine" is how a
-     runbook rots. Reference-host examples: reboot persistence never tested,
-     end-to-end audio never confirmed with real playback. -->
+     runbook rots. Useful shape: name the claim, name the evidence that would
+     close it, and close it only when you have that evidence. The reference host
+     carried "does the stack survive a reboot?" and "does audio actually work?"
+     as open items for nine days, then closed both against real evidence — a
+     boot timestamp later than the unit files, and a live non-null default sink.
+     Operator confidence is not evidence; a timestamp is. -->
 
 ---
 

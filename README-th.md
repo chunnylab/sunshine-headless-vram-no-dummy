@@ -105,7 +105,7 @@ placeholder — และนั่นคือวิธีที่ example ใ�
 | Capture | `capture = x11` |
 | Encoder | `encoder = nvenc` → `Found H.264 encoder: h264_nvenc [nvenc]` ✅ |
 | หน่วยความจำบน GPU | `Xorg` 78 MiB + `sunshine` 192 MiB ของ VRAM |
-| เสียง | PipeWire + WirePlumber + pipewire-pulse (user units, เปิด linger) |
+| เสียง | PipeWire + WirePlumber + pipewire-pulse (user units, เปิด linger) — virtual sink ของ Sunshine ขึ้นครบ default sink = `sink-sunshine-stereo` สถานะ RUNNING ✅ |
 | การเชื่อมต่อ | Tailscale, host `YOUR_TAILNET_IP` |
 | Client | iPad รุ่นที่ 10 (2360×1640), Moonlight iOS |
 | Boot target | `multi-user.target` — **ไม่มี display manager ไม่มี desktop ตอนบูต** |
@@ -688,8 +688,8 @@ stack นี้เคยถูก teardown ไปแล้ว 2 ครั้ง�
 | 4 | มี `/etc/X11/xorg.conf.d/10-nvidia-headless.conf.bak-20260727` ค้างอยู่ในไดเรกทอรีคอนฟิกจริง | ไม่มีผล — Xorg อ่านอัตโนมัติเฉพาะไฟล์ `*.conf` และ unit ก็ส่ง `-config` ระบุไฟล์ตรง ๆ อยู่แล้ว แต่รกตา | กันไว้ด้วย `.gitignore` |
 | 5 | `runbook/example-th.md` ยังเขียนว่า 1180×820 ทั้งฉบับ | runbook ขัดกับระบบที่รันอยู่จริง | เก็บไว้ตามต้นฉบับในฐานะเอกสารประวัติ — ให้ยึด README นี้เป็นหลักเรื่องความละเอียด |
 | 6 | `sunshine.log` ไม่มี rotation | โตไม่มีเพดานเมื่อเปิดทิ้งไว้นาน | บันทึกไว้ในหัวข้อ [การดูแลรักษา](#การดูแลรักษา) |
-| 7 | ยังไม่เคยทดสอบว่ารอดรีบูต — unit เป็น `disabled` ตามดีไซน์ แต่คำถามว่า "รีบูตแล้ว `gui-on` ยังทำงานไหม" ยังไม่ได้ยืนยันตั้งแต่ rebuild 2026-07-19 | ไม่รู้ผลจนกว่าจะรีบูตครั้งหน้า | ยังค้าง — ทดสอบตอนรีบูตครั้งถัดไปที่วางแผนไว้ |
-| 8 | ยังไม่เคยยืนยันเสียง end-to-end ด้วยการเล่นเสียงจริงระหว่าง session | ไม่รู้ผล | ยังค้าง |
+| 7 | ~~ยังไม่เคยทดสอบว่ารอดรีบูต~~ | — | **ปิดแล้ว 2026-07-28** เครื่องรีบูตเมื่อ 2026-07-26 คือ 9 วันหลังเขียน unit และ stack ขึ้นหลังบูต 97 วินาที พิสูจน์สองอย่างพร้อมกัน: unit รอดรีบูต และ **ไม่ได้** auto-start เอง ซึ่งตรงตามที่ออกแบบไว้ |
+| 8 | ~~ยังไม่เคยยืนยันเสียง end-to-end~~ | — | **ปิดแล้ว 2026-07-28** ผู้ใช้ยืนยันว่าเสียงทำงานเต็มที่ระหว่าง session จริง และตรวจซ้ำที่เครื่องพบว่า virtual sink ของ Sunshine ขึ้นครบ default sink = `sink-sunshine-stereo` สถานะ `RUNNING` ไม่ใช่ `auto_null` แบบที่บันทึกเดิมเขียนไว้ |
 
 นอกจากนี้ตรวจแล้วสะอาดหมด: unit ทั้งสามตัว active, 1552×1072 ตรงกับคอนฟิกจริง,
 พอร์ต listen ครบสี่, ยืนยัน `h264_nvenc [nvenc]`, ทั้ง `Xorg` (78 MiB) และ `sunshine`

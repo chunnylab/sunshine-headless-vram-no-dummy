@@ -107,7 +107,7 @@ Captured 2026-07-28 with the stack running and `scripts/healthcheck.sh` passing.
 | Capture | `capture = x11` |
 | Encoder | `encoder = nvenc` → `Found H.264 encoder: h264_nvenc [nvenc]` ✅ |
 | GPU residency | `Xorg` 78 MiB + `sunshine` 192 MiB of VRAM held |
-| Audio | PipeWire + WirePlumber + pipewire-pulse, user units, linger on |
+| Audio | PipeWire + WirePlumber + pipewire-pulse, user units, linger on. Sunshine virtual sinks present; default sink `sink-sunshine-stereo`, RUNNING ✅ |
 | Transport | Tailscale, host `YOUR_TAILNET_IP` |
 | Client | iPad 10th gen (2360×1640), Moonlight iOS |
 | Boot target | `multi-user.target` — **no display manager, no desktop at boot** |
@@ -711,8 +711,8 @@ they are drift and papercuts, listed so they are not rediscovered from scratch.
 | 4 | `/etc/X11/xorg.conf.d/10-nvidia-headless.conf.bak-20260727` is sitting in the live config directory. | Harmless — Xorg only auto-reads `*.conf`, and the unit passes `-config` explicitly anyway. Still clutter. | Excluded via `.gitignore`. |
 | 5 | `runbook/example-th.md` still describes 1180×820 throughout. | The runbook contradicts the running system. | Kept verbatim as a historical document; this README is authoritative on resolution. |
 | 6 | `sunshine.log` has no rotation. | Unbounded growth over long uptimes. | Documented under [Maintenance](#maintenance). |
-| 7 | Boot persistence has still never been tested — the units are `disabled` by design, but "after a reboot, does `gui-on` work?" has not been verified since the 2026-07-19 rebuild. | Unknown-unknown after the next reboot. | Open. Test at the next planned reboot. |
-| 8 | End-to-end audio has never been confirmed with real playback during a session. | Unknown. | Open. |
+| 7 | ~~Boot persistence never tested.~~ | — | **Closed 2026-07-28.** The host rebooted on 2026-07-26, nine days after the units were written; the stack came up 97 seconds later, on demand. That is both halves proven at once: the units survive a reboot, and they did *not* auto-start, which is the intended behaviour. |
+| 8 | ~~End-to-end audio never confirmed.~~ | — | **Closed 2026-07-28.** Confirmed working by the operator during a real session, and corroborated on the host: Sunshine's virtual sinks exist and `sink-sunshine-stereo` is the default sink in state `RUNNING` — not the `auto_null` fallback the earlier notes described. |
 
 Everything else checked clean: three units active, 1552×1072 live and matching the
 config, four ports listening, `h264_nvenc [nvenc]` confirmed, `Xorg` (78 MiB) and
