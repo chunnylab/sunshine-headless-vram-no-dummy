@@ -12,8 +12,8 @@
       "image-path": "desktop.png",
       "prep-cmd": [
         {
-          "do": "xrandr --output HDMI-1 --mode 1920x1080",
-          "undo": "xrandr --output HDMI-1 --mode 1920x1200"
+          "do": "xrandr --output DVI-D-0 --mode 1024x768",
+          "undo": "xrandr --output DVI-D-0 --mode 1552x1072R"
         }
       ]
     },

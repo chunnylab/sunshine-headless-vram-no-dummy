@@ -84,8 +84,8 @@ something that exists.
 `/run/user/1000` and `user@1000.service` are also rewritten by `install.sh` to the
 target user's real UID.
 
-The Xorg `BusID`, the resolution, and the LAN entries in `csrf_allowed_origins`
-are **not** placeholders — they are this host's real, working values, and you must
+The Xorg `BusID`, the resolution, the LAN entries in `csrf_allowed_origins`, and
+the `xrandr` output name in `apps.json` are **not** placeholders — they are this host's real, working values, and you must
 change them to match your own hardware. See [Installation](#installation).
 
 ---
@@ -705,8 +705,8 @@ they are drift and papercuts, listed so they are not rediscovered from scratch.
 
 | # | Finding | Impact | Status in this repo |
 |---|---|---|---|
-| 1 | `apps.json` → "Low Res Desktop" runs `xrandr --output HDMI-1 …`. This host has no `HDMI-1`; its outputs are `DVI-D-0` (connected), `HDMI-0`, `DP-0`, `DP-1` (all disconnected). | That app's prep-cmd fails silently; the resolution never changes. | Left as-is — it is the stock Sunshine sample. Fix the output name to `DVI-D-0` or delete the entry. |
-| 2 | `apps.json` → "Steam Big Picture" is present but Steam is not installed. | Dead entry in the client's app list. | Left as-is; delete if you want a clean list. |
+| 1 | ~~`apps.json` → "Low Res Desktop" targeted a nonexistent `HDMI-1`.~~ | — | **Fixed 2026-07-28.** Two bugs, not one: the output name was wrong (this host has `DVI-D-0`), *and* the `undo` restored `1920x1200` — so if it had ever run, it would have left the desktop at the wrong size and broken the client's scaling. Now `DVI-D-0` with `undo` restoring the configured `1552x1072R`. The output name is host-specific; change it for yours. |
+| 2 | `apps.json` → "Steam Big Picture" is present but Steam is not installed. | Dead entry in the client's app list. | Left as-is at the operator's request — Steam is not used here, and the entry is harmless. |
 | 3 | The old `~/.bashrc` `gui-status` printed `expect 1180x820`, stale since the resolution moved to 1552×1072 on 2026-07-28. | Misleading health output. | **Fixed** — `shell/gui-functions.sh` reads the expected size out of the Xorg config instead of hardcoding it. |
 | 4 | `/etc/X11/xorg.conf.d/10-nvidia-headless.conf.bak-20260727` is sitting in the live config directory. | Harmless — Xorg only auto-reads `*.conf`, and the unit passes `-config` explicitly anyway. Still clutter. | Excluded via `.gitignore`. |
 | 5 | `runbook/example-th.md` still describes 1180×820 throughout. | The runbook contradicts the running system. | Kept verbatim as a historical document; this README is authoritative on resolution. |
