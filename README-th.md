@@ -14,13 +14,25 @@
    และไม่ต้อง encode เลย — เรื่องนี้สำคัญมาก เพราะ CPU ของเครื่องนี้คือ i3-4150
    ซึ่งถ้าต้อง encode H.264 ด้วยซอฟต์แวร์จะเอาไม่อยู่
 
-ทุกไฟล์ใน repo นี้คือคอนฟิก **ของจริง** ที่รันอยู่บนเครื่องที่ใช้งานได้จริง — คัดลอกออกมาจาก
-`/etc` และ `~/.config` เมื่อ 2026-07-28 พร้อมตรวจสอบสถานะสดแล้ว จากนั้นแทนที่ที่อยู่ IP,
-ชื่อเครื่อง, ชื่อผู้ใช้ และ MAC ของเครื่องนั้นด้วย placeholder ก่อนเปิดเป็นสาธารณะ
-นอกนั้นไม่ได้ตัดทอนหรือแต่งเติมอะไรเลย — ดูตารางแทนที่ได้ที่ [Placeholders](#placeholders)
+นี่คือ **builder** ไม่ใช่ที่เก็บคอนฟิก คอนฟิกในนี้เป็นของจริง — คัดลอกจาก `/etc` และ
+`~/.config` ของเครื่องที่ใช้งานได้จริงเมื่อ 2026-07-28 พร้อมตรวจสถานะสดแล้ว — แต่ตัวระบุ
+ตัวตนทุกตัวเป็น placeholder และหน้าที่ของ repo นี้คือพาเครื่อง **ของคุณ** ไปให้ถึงจุดเดียวกัน
+แล้ว **เขียน runbook ให้คุณเอง**:
+
+```bash
+DRY_RUN=1 ./scripts/install.sh   # ดูก่อน แล้วค่อยรันจริง
+./scripts/healthcheck.sh         # ตรวจ 7 หมวดว่ารันบน GPU จริง
+./scripts/gen-runbook.sh         # probe เครื่อง แล้วเติมลง template ของ runbook
+```
+
+runbook ที่สร้างออกมาถูก gitignore ไว้ เพราะมีชื่อเครื่อง ที่อยู่ และ MAC ของคุณอยู่ —
+มันเป็นของคุณ ถ้าจะเผยแพร่ ใช้ `gen-runbook.sh --redact` ซึ่งจะแทนตัวระบุตัวตนทุกตัวด้วย
+placeholder — และนั่นคือวิธีที่ example ใน repo นี้ถูกสร้างขึ้นมา
+ดู [ตัวสร้าง runbook](#ตัวสร้าง-runbook)
 
 > **ฉบับภาษาอังกฤษ: [`README.md`](README.md)**
-> runbook ภาษาไทยฉบับยาว (ของเดิม) อยู่ที่ [`docs/runbook-th.md`](docs/runbook-th.md)
+> **ให้ agent เป็นคนทำ?** อ่าน [`AGENTS.md`](AGENTS.md) ก่อน
+> runbook จริงที่เขียนเต็มแล้วอยู่ที่ [`runbook/example-th.md`](runbook/example-th.md)
 
 ---
 
@@ -36,6 +48,7 @@
 - [โครงสร้าง repo](#โครงสร้าง-repo)
 - [Dependencies](#dependencies)
 - [การติดตั้ง](#การติดตั้ง)
+- [ตัวสร้าง runbook](#ตัวสร้าง-runbook)
 - [การใช้งานประจำวัน](#การใช้งานประจำวัน)
 - [การเลือกความละเอียด](#การเลือกความละเอียด)
 - [การตั้งค่าฝั่ง Moonlight](#การตั้งค่าฝั่ง-moonlight)
@@ -276,6 +289,7 @@ systemd unit 3 ตัวใน `etc/systemd/system/`:
 .
 ├── README.md                     ← ฉบับภาษาอังกฤษ
 ├── README-th.md                  ← ไฟล์นี้
+├── AGENTS.md                     ← วิธีที่ agent ควรใช้ repo นี้
 ├── etc/
 │   ├── X11/
 │   │   ├── xorg.conf.d/
@@ -293,17 +307,30 @@ systemd unit 3 ตัวใน `etc/systemd/system/`:
 ├── shell/
 │   └── gui-functions.sh                  ← gui-on / gui-off / gui-status / gui-log / gui-restart
 ├── scripts/
-│   ├── install.sh                        ← วางคอนฟิกลงเครื่อง (สำรองไฟล์เดิม, ไม่ enable unit)
+│   ├── install.sh                        ← วางคอนฟิก (แทน placeholder, สำรองไฟล์เดิม, ไม่ enable unit)
 │   ├── healthcheck.sh                    ← ตรวจสุขภาพ stack 7 หมวด
-│   └── gen-modeline.sh                   ← คำนวณความละเอียด + Modeline จากขนาดจอ client
+│   ├── gen-modeline.sh                   ← คำนวณความละเอียด + Modeline จากขนาดจอ client
+│   └── gen-runbook.sh                    ← probe เครื่อง แล้วเติมลง template ของ runbook
+├── runbook/
+│   ├── template.md                       ← โครง runbook มีช่อง {{TOKEN}} + จุด FILL
+│   ├── template-th.md                    ← อันเดียวกัน ภาษาไทย
+│   ├── example-generated.md               ← ผลดิบจาก generator ที่ redact แล้ว (หน้าตาก่อนเติม FILL)
+│   ├── example-th.md                     ← runbook ที่โตเต็มที่หลังใช้งานมาหลายเดือน
+│   └── RUNBOOK.md                        ← runbook ของ "คุณ" (gitignore)
 └── docs/
-    ├── runbook-th.md                     ← runbook ภาษาไทยฉบับยาว
-    └── original-plan-th.md               ← แผน build ต้นฉบับภาษาไทย
+    ├── build-plan-template.md            ← requirement R1–R7 ที่ต้องหาคำตอบก่อนติดตั้ง
+    ├── build-plan-example-th.md          ← แผน build ของเครื่องอ้างอิง เป็นตัวอย่าง
+    └── build-plan.md                     ← แผนที่ "คุณ" เติมเอง (gitignore)
 ```
 
-**สิ่งที่ไม่อยู่ใน repo นี้โดยตั้งใจ** — `~/.config/sunshine/sunshine_state.json`
-(hash รหัสผ่าน web UI, salt และใบรับรองของ client ทุกเครื่องที่ pair ไว้) และ
-`~/.config/sunshine/credentials/` (CA key สำหรับ pairing) ทั้งคู่อยู่ใน `.gitignore` แล้ว
+**สิ่งที่ไม่อยู่ใน repo นี้โดยตั้งใจ:**
+
+- `runbook/RUNBOOK*.md` และ `docs/build-plan.md` — ฉบับที่เติมค่าจริงแล้วมีชื่อเครื่อง
+  ที่อยู่ และ MAC ของคุณอยู่ เก็บไว้ในเครื่องเท่านั้น
+- `~/.config/sunshine/sunshine_state.json` (hash รหัสผ่าน web UI, salt และใบรับรองของ
+  client ทุกเครื่องที่ pair ไว้) และ `~/.config/sunshine/credentials/` (CA key สำหรับ pairing)
+
+ทั้งหมดอยู่ใน `.gitignore` แล้ว
 
 ---
 
@@ -377,6 +404,67 @@ sudo -u "$USER" env HOME="$HOME" sunshine --creds <username> <password>
 
 ฝั่ง Moonlight ให้ Add PC ด้วย **tailnet IP** ของเครื่อง แล้วยืนยัน pairing ที่
 web UI `https://<tailnet-ip>:47990`
+
+---
+
+## ตัวสร้าง runbook
+
+runbook ที่เขียนครั้งเดียวแล้วไม่เคยสร้างใหม่จะกลายเป็นภาระ เพราะมันจะบรรยายเครื่องที่
+ไม่มีอยู่แล้วอย่างมั่นใจ repo นี้จึงสร้าง runbook ของคุณจากเครื่องจริงแทน
+
+### ก่อนติดตั้ง: รอบค้นข้อมูล
+
+[`docs/build-plan-template.md`](docs/build-plan-template.md) เป็น **เอกสาร requirement
+ไม่ใช่รายการคำสั่ง** ให้คัดลอกไปเป็น `docs/build-plan.md` (gitignore) แล้วตอบ R1–R7
+ด้วยการค้นหาจริง ๆ
+
+| | คำถามที่ต้องหาคำตอบด้วยการค้น |
+|---|---|
+| R1 | บล็อก encode ของ GPU รุ่นนี้ (SKU นี้เป๊ะ ๆ) ทำอะไรได้ — codec ไหน สถาปัตยกรรมอะไร ถูกตัดออกไหม |
+| R2 | แพ็กเกจไหนให้ `libnvidia-encode.so.1` และ metapackage ที่เลือกดึงมันมาด้วยไหม |
+| R3 | capture backend ที่เร็วที่สุดใช้ได้บนการ์ด consumer โดยไม่ต้อง patch ไหม |
+| R4 | จอ client มีความละเอียดจริงเท่าไหร่ และแปลว่า host ควรตั้งเท่าไหร่ |
+| R5 | build ของ distro ไหนที่ link กับ library ที่คุณมีจริง |
+| R6 | แบนด์วิดท์ของเส้นทาง **relay** เป็นเท่าไหร่ — ไม่ใช่ตัวเลขของ direct |
+| R7 | เครื่อง host มีที่อยู่ที่คงที่ให้ pair ไหม |
+
+ทุกข้อมีความล้มเหลวจริงอยู่เบื้องหลัง โดยเฉพาะ R2 ที่ทำให้เครื่องอ้างอิงเสียเวลาเป็นชั่วโมง —
+การติดตั้ง driver แบบ compute-only ให้ CUDA ที่ทำงานได้ `nvidia-smi` ที่ทำงานได้
+และไม่มี encoder เลย ส่วนการตกไปใช้ CPU encode ประกาศตัวเองผ่าน log แค่บรรทัดเดียว
+
+ตัวอย่างที่เขียนเต็มแล้วอยู่ที่ [`docs/build-plan-example-th.md`](docs/build-plan-example-th.md)
+
+### หลังใช้งานได้แล้ว: สร้าง
+
+```bash
+./scripts/gen-runbook.sh              # -> runbook/RUNBOOK.md     (อังกฤษ)
+./scripts/gen-runbook.sh --lang th    # -> runbook/RUNBOOK-th.md
+./scripts/gen-runbook.sh --redact     # แทนตัวระบุตัวตนทุกตัวด้วย placeholder
+```
+
+มัน probe เครื่องให้ — CPU, GPU, driver, ที่อยู่ PCI ที่แปลงเป็นรูปแบบ `BusID` ของ Xorg แล้ว,
+ความละเอียดใน config เทียบกับของจริง, เวอร์ชัน Sunshine, encoder ที่ตั้งไว้ *และที่โหลดจริง*,
+สถานะ unit, พอร์ต, เสียง, เครือข่าย, firewall, เวอร์ชันแพ็กเกจ — แล้วฝังผล `healthcheck.sh`
+เต็ม ๆ ลงไปด้วย ให้รันตอน stack เปิดอยู่
+
+สองอย่างที่มันจะไม่ทำ:
+
+- **ไม่รัน `sunshine --version`** เพราะ process Sunshine ตัวที่สองจะ truncate log ของ
+  service ที่รันอยู่ รวมถึงบรรทัด encoder ด้วย เวอร์ชันจึงมาจาก `dpkg`
+- **ไม่แต่งเนื้อหาเอง** template จะทิ้งช่อง `FILL` ไว้ตรงที่ probe ไม่ได้ — ทำไมเลือก
+  ความละเอียดนี้, อะไรเคยกัดคุณบนเครื่องนี้, อะไรยังไม่ได้ยืนยัน ส่วนพวกนั้นคือส่วนที่มีค่า
+  เมื่อกลับมาอ่านอีกหกเดือน และมีแต่คุณที่เขียนได้ สคริปต์จะบอกว่าเหลือกี่จุด
+
+### การ redact
+
+`--redact` เขียนผลลัพธ์ใหม่ด้วยชุด placeholder เดียวกับที่คอนฟิกใช้: ชื่อเครื่อง, ชื่อผู้ใช้,
+MAC ของ NIC, ที่อยู่ tailnet และ RFC1918, ชื่อ interface `wlx…` (ซึ่งมี MAC ฝังอยู่ในชื่อ)
+และ **ชื่อเครื่องอื่นในทีลเน็ต** ที่ติดมากับผล health check ข้อสุดท้ายพลาดง่ายมาก —
+runbook ของคุณอาจทำชื่ออุปกรณ์ของคนอื่นหลุดได้โดยที่ไม่ได้เอ่ยถึงเครื่องตัวเองเลย
+
+[`runbook/example-th.md`](runbook/example-th.md) คือหน้าตาของ runbook ที่โตเต็มที่ —
+570 บรรทัด จัดหมวดตาม "อะไรพัง" ไม่ใช่ "มีอะไรบ้าง" และมีหัวข้อที่ลิสต์สิ่งที่พิสูจน์แล้วว่า
+**ไม่ใช่** ต้นเหตุของความล้มเหลวครั้งก่อน อ่านอันนี้ก่อนเขียนของตัวเอง
 
 ---
 
@@ -595,7 +683,7 @@ stack นี้เคยถูก teardown ไปแล้ว 2 ครั้ง�
 | 2 | `apps.json` → "Steam Big Picture" มีอยู่ แต่ไม่ได้ติดตั้ง Steam | รายการค้างในลิสต์ app ฝั่ง client | คงไว้ตามเดิม ลบได้ถ้าอยากให้ลิสต์สะอาด |
 | 3 | `gui-status` เดิมใน `~/.bashrc` พิมพ์ว่า `expect 1180x820` ซึ่งค้างมาตั้งแต่ก่อนเปลี่ยนความละเอียดเป็น 1552×1072 เมื่อ 2026-07-28 | ผลตรวจสุขภาพชวนเข้าใจผิด | **แก้แล้ว** — `shell/gui-functions.sh` อ่านค่าที่ควรเป็นจาก Xorg config แทนการ hardcode |
 | 4 | มี `/etc/X11/xorg.conf.d/10-nvidia-headless.conf.bak-20260727` ค้างอยู่ในไดเรกทอรีคอนฟิกจริง | ไม่มีผล — Xorg อ่านอัตโนมัติเฉพาะไฟล์ `*.conf` และ unit ก็ส่ง `-config` ระบุไฟล์ตรง ๆ อยู่แล้ว แต่รกตา | กันไว้ด้วย `.gitignore` |
-| 5 | `docs/runbook-th.md` ยังเขียนว่า 1180×820 ทั้งฉบับ | runbook ขัดกับระบบที่รันอยู่จริง | เก็บไว้ตามต้นฉบับในฐานะเอกสารประวัติ — ให้ยึด README นี้เป็นหลักเรื่องความละเอียด |
+| 5 | `runbook/example-th.md` ยังเขียนว่า 1180×820 ทั้งฉบับ | runbook ขัดกับระบบที่รันอยู่จริง | เก็บไว้ตามต้นฉบับในฐานะเอกสารประวัติ — ให้ยึด README นี้เป็นหลักเรื่องความละเอียด |
 | 6 | `sunshine.log` ไม่มี rotation | โตไม่มีเพดานเมื่อเปิดทิ้งไว้นาน | บันทึกไว้ในหัวข้อ [การดูแลรักษา](#การดูแลรักษา) |
 | 7 | ยังไม่เคยทดสอบว่ารอดรีบูต — unit เป็น `disabled` ตามดีไซน์ แต่คำถามว่า "รีบูตแล้ว `gui-on` ยังทำงานไหม" ยังไม่ได้ยืนยันตั้งแต่ rebuild 2026-07-19 | ไม่รู้ผลจนกว่าจะรีบูตครั้งหน้า | ยังค้าง — ทดสอบตอนรีบูตครั้งถัดไปที่วางแผนไว้ |
 | 8 | ยังไม่เคยยืนยันเสียง end-to-end ด้วยการเล่นเสียงจริงระหว่าง session | ไม่รู้ผล | ยังค้าง |
@@ -633,4 +721,4 @@ stack นี้เคยถูก teardown ไปแล้ว 2 ครั้ง�
 - [keylase/nvidia-patch](https://github.com/keylase/nvidia-patch) — ปลดล็อก NvFBC ถ้าวันหนึ่งต้องใช้
 - [NVIDIA Linux driver README — Xorg options](https://download.nvidia.com/XFree86/Linux-x86_64/595.71.05/README/xconfigoptions.html) — `ConnectedMonitor`, `ModeValidation`, `MetaModes`
 - [Tailscale DERP relay servers](https://tailscale.com/kb/1232/derp-servers) — เพดานแบนด์วิดท์จริงเมื่ออยู่นอกบ้าน
-- [`docs/runbook-th.md`](docs/runbook-th.md) — runbook ปฏิบัติการภาษาไทยฉบับเต็ม
+- [`runbook/example-th.md`](runbook/example-th.md) — runbook ปฏิบัติการภาษาไทยฉบับเต็ม

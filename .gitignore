@@ -1,3 +1,12 @@
+# --- Your generated runbook stays on your machine ---
+# scripts/gen-runbook.sh writes the real thing here: your hostname, addresses,
+# MAC, tailnet IP. It is for you, not for the world. Commit the redacted
+# example instead (gen-runbook.sh --redact), never this.
+runbook/RUNBOOK.md
+runbook/RUNBOOK-*.md
+docs/build-plan.md
+*.local.md
+
 # --- Never commit Sunshine secrets ---
 # sunshine_state.json holds the web-UI password hash + salt and the certificates
 # of every paired client. credentials/ holds the CA key used for pairing TLS.

@@ -15,15 +15,25 @@ Two things make this build different from the usual guides:
    stream. The CPU is never asked to render or to encode — which matters, because
    the host CPU here is an i3-4150 that would fall over doing software H.264.
 
-Everything in this repo is the *actual* running configuration of a working host —
-copied out of `/etc` and `~/.config` on 2026-07-28 with the stack verified live,
-then run through a find-and-replace so that host's addresses, hostname, username,
-and MAC do not go public. Nothing else was simplified or invented. See
-[Placeholders](#placeholders) for the substitution table.
+This is a **builder**, not a config dump. The configuration here is real — copied
+out of a working host's `/etc` and `~/.config` on 2026-07-28 with the stack
+verified live — but every identifier is a placeholder, and the repo's job is to
+get *your* host to the same place and then **write your runbook for you**:
+
+```bash
+DRY_RUN=1 ./scripts/install.sh   # preview, then run for real
+./scripts/healthcheck.sh         # 7 assertions that it is really on the GPU
+./scripts/gen-runbook.sh         # probe the host, fill in the runbook template
+```
+
+The generated runbook is gitignored. It holds your hostname, addresses and MAC,
+and it is for you. To publish one, `gen-runbook.sh --redact` swaps every
+identifier for a placeholder — which is exactly how the committed example was
+made. See [The runbook builder](#the-runbook-builder).
 
 > **Thai version of this document: [`README-th.md`](README-th.md).**
-> An older, much more detailed Thai operations runbook is kept at
-> [`docs/runbook-th.md`](docs/runbook-th.md).
+> **Driving this with an agent?** Read [`AGENTS.md`](AGENTS.md) first.
+> A long, real, filled-in runbook is at [`runbook/example-th.md`](runbook/example-th.md) (Thai).
 
 ---
 
@@ -39,6 +49,7 @@ and MAC do not go public. Nothing else was simplified or invented. See
 - [Repository layout](#repository-layout)
 - [Dependencies](#dependencies)
 - [Installation](#installation)
+- [The runbook builder](#the-runbook-builder)
 - [Daily operation](#daily-operation)
 - [Choosing a resolution](#choosing-a-resolution)
 - [Client settings (Moonlight)](#client-settings-moonlight)
@@ -286,6 +297,7 @@ The design decisions worth keeping:
 .
 ├── README.md                     ← this file
 ├── README-th.md                  ← Thai translation
+├── AGENTS.md                     ← how an agent should drive this repo
 ├── etc/
 │   ├── X11/
 │   │   ├── xorg.conf.d/
@@ -303,17 +315,31 @@ The design decisions worth keeping:
 ├── shell/
 │   └── gui-functions.sh                  ← gui-on / gui-off / gui-status / gui-log / gui-restart
 ├── scripts/
-│   ├── install.sh                        ← lay config onto a host (backs up, never enables)
+│   ├── install.sh                        ← lay config onto a host (substitutes, backs up, never enables)
 │   ├── healthcheck.sh                    ← 7-section assertion of a healthy stack
-│   └── gen-modeline.sh                   ← compute resolution + Modeline for a client
+│   ├── gen-modeline.sh                   ← compute resolution + Modeline for a client
+│   └── gen-runbook.sh                    ← probe the host, fill in the runbook template
+├── runbook/
+│   ├── template.md                       ← runbook skeleton, {{TOKEN}} slots + FILL prompts
+│   ├── template-th.md                    ← same, Thai
+│   ├── example-generated.md               ← raw generator output, redacted (what you get before FILL)
+│   ├── example-th.md                     ← a mature runbook after months of use (Thai)
+│   └── RUNBOOK.md                        ← YOUR generated runbook (gitignored)
 └── docs/
-    ├── runbook-th.md                     ← the long Thai operations runbook
-    └── original-plan-th.md               ← the original Thai build plan
+    ├── build-plan-template.md            ← R1–R7 research requirements, before you install
+    ├── build-plan-example-th.md          ← the reference build's plan, worked example
+    └── build-plan.md                     ← YOUR filled-in plan (gitignored)
 ```
 
-**Not in this repo, deliberately** — `~/.config/sunshine/sunshine_state.json`
-(web-UI password hash, salt, and the certificate of every paired client) and
-`~/.config/sunshine/credentials/` (the pairing CA key). Both are in `.gitignore`.
+**Not in this repo, deliberately:**
+
+- `runbook/RUNBOOK*.md` and `docs/build-plan.md` — the filled-in versions carry
+  your hostname, addresses, and MAC. They stay on your machine.
+- `~/.config/sunshine/sunshine_state.json` (web-UI password hash, salt, and the
+  certificate of every paired client) and `~/.config/sunshine/credentials/` (the
+  pairing CA key).
+
+All are in `.gitignore`.
 
 ---
 
@@ -388,6 +414,72 @@ sudo -u "$USER" env HOME="$HOME" sunshine --creds <username> <password>
 
 Pair from Moonlight by adding the host's **tailnet** IP, then complete pairing in
 the web UI at `https://<tailnet-ip>:47990`.
+
+---
+
+## The runbook builder
+
+A runbook written once and never regenerated becomes a liability — it describes a
+machine that no longer exists, confidently. So this repo generates yours from the
+live host instead.
+
+### Before you install: the research pass
+
+[`docs/build-plan-template.md`](docs/build-plan-template.md) is a **requirements
+document, not a checklist of commands**. Copy it to `docs/build-plan.md`
+(gitignored) and answer R1–R7 by actually looking things up:
+
+| | Question you must answer by searching |
+|---|---|
+| R1 | What can this exact GPU SKU's encode block do — which codecs, which generation, is it fused off? |
+| R2 | Which package provides `libnvidia-encode.so.1`, and does your chosen metapackage pull it? |
+| R3 | Is the fastest capture backend available on a consumer card without patching? |
+| R4 | What is the client's native panel resolution, and what host resolution does that imply? |
+| R5 | Which distro build of the host software links against the libraries you actually have? |
+| R6 | What is the **relayed** bandwidth of your transport — not the direct-path figure? |
+| R7 | Does the host have a stable address to pair against? |
+
+Every one of those has a real failure behind it. R2 in particular cost the
+reference build hours: a compute-only driver install gives working CUDA, working
+`nvidia-smi`, and no encoder — and the fallback to CPU encoding announces itself
+in exactly one log line.
+
+A worked example is in [`docs/build-plan-example-th.md`](docs/build-plan-example-th.md) (Thai).
+
+### After it works: generate
+
+```bash
+./scripts/gen-runbook.sh              # -> runbook/RUNBOOK.md     (English)
+./scripts/gen-runbook.sh --lang th    # -> runbook/RUNBOOK-th.md
+./scripts/gen-runbook.sh --redact     # every identifier -> placeholder
+```
+
+It probes the host — CPU, GPU, driver, PCI address converted to Xorg `BusID`
+form, Xorg config vs. live resolution, Sunshine version, configured *and actually
+loaded* encoder, unit states, ports, audio, network, firewall, package versions —
+and embeds a full `healthcheck.sh` run. Run it with the stack up.
+
+Two things it will not do:
+
+- **It will not run `sunshine --version`.** Any second Sunshine process truncates
+  the running service's log, including the encoder lines. Version comes from `dpkg`.
+- **It will not invent prose.** The template leaves `FILL` blocks where a fact
+  cannot be probed — why this resolution, what has bitten you here, what is still
+  unverified. Those are the parts worth reading in six months, and only you can
+  write them. The script tells you how many are left.
+
+### Redaction
+
+`--redact` rewrites the output in the same placeholder vocabulary the configs use:
+hostname, username, NIC MAC, tailnet and RFC1918 addresses, `wlx…` interface names
+(which embed their own MAC), and **other machines' tailnet names**, which otherwise
+arrive via the health-check output. That last one is easy to miss — your runbook
+can leak somebody else's device name without mentioning your own.
+
+[`runbook/example-th.md`](runbook/example-th.md) is what a mature runbook looks
+like: 570 lines, organised by what breaks rather than by what exists, with a
+section listing what was proven *not* to be the cause of a past failure. Read it
+before writing your own.
 
 ---
 
@@ -613,7 +705,7 @@ they are drift and papercuts, listed so they are not rediscovered from scratch.
 | 2 | `apps.json` → "Steam Big Picture" is present but Steam is not installed. | Dead entry in the client's app list. | Left as-is; delete if you want a clean list. |
 | 3 | The old `~/.bashrc` `gui-status` printed `expect 1180x820`, stale since the resolution moved to 1552×1072 on 2026-07-28. | Misleading health output. | **Fixed** — `shell/gui-functions.sh` reads the expected size out of the Xorg config instead of hardcoding it. |
 | 4 | `/etc/X11/xorg.conf.d/10-nvidia-headless.conf.bak-20260727` is sitting in the live config directory. | Harmless — Xorg only auto-reads `*.conf`, and the unit passes `-config` explicitly anyway. Still clutter. | Excluded via `.gitignore`. |
-| 5 | `docs/runbook-th.md` still describes 1180×820 throughout. | The runbook contradicts the running system. | Kept verbatim as a historical document; this README is authoritative on resolution. |
+| 5 | `runbook/example-th.md` still describes 1180×820 throughout. | The runbook contradicts the running system. | Kept verbatim as a historical document; this README is authoritative on resolution. |
 | 6 | `sunshine.log` has no rotation. | Unbounded growth over long uptimes. | Documented under [Maintenance](#maintenance). |
 | 7 | Boot persistence has still never been tested — the units are `disabled` by design, but "after a reboot, does `gui-on` work?" has not been verified since the 2026-07-19 rebuild. | Unknown-unknown after the next reboot. | Open. Test at the next planned reboot. |
 | 8 | End-to-end audio has never been confirmed with real playback during a session. | Unknown. | Open. |
@@ -651,4 +743,4 @@ Recorded so they are not relitigated.
 - [keylase/nvidia-patch](https://github.com/keylase/nvidia-patch) — NvFBC unlock, if ever needed
 - [NVIDIA Linux driver README — Xorg options](https://download.nvidia.com/XFree86/Linux-x86_64/595.71.05/README/xconfigoptions.html) — `ConnectedMonitor`, `ModeValidation`, `MetaModes`
 - [Tailscale DERP relay servers](https://tailscale.com/kb/1232/derp-servers) — the real bandwidth ceiling away from home
-- [`docs/runbook-th.md`](docs/runbook-th.md) — the long-form Thai operations runbook
+- [`runbook/example-th.md`](runbook/example-th.md) — the long-form Thai operations runbook
