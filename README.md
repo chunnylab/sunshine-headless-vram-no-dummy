@@ -1,5 +1,98 @@
 # Headless Sunshine on NVIDIA — no dummy HDMI plug, GPU/VRAM all the way
 
+## What this actually does, in plain language
+
+*No jargon in this section. If you want the technical summary instead, it starts
+at [The short technical version](#the-short-technical-version).*
+
+**The situation.** You have a computer with a decent graphics card sitting
+somewhere in your house, not plugged into any monitor. You want to use it from
+an iPad — the whole desktop, on the tablet, whether you are at home or out.
+
+Simple enough to describe. Two things get in the way.
+
+### Problem 1 — a computer will not draw anything if it cannot find a monitor
+
+Computers are lazy about this. If nothing reports back as a screen, the machine
+never bothers to draw a picture at all. No picture means nothing to send to the
+iPad.
+
+The usual fix is to buy a **fake monitor** — a small plug, a few dollars, that
+goes into the HDMI port purely to tell the computer "there's a screen here",
+when there is nothing there at all.
+
+**This project does not use that plug.** Instead it tells the graphics card
+directly: *trust me, a screen is attached*. The card then draws the desktop into
+its own memory. That screen **exists only inside the graphics card** — it has no
+physical form anywhere — but everything works exactly as if it were real.
+
+Why bother: nothing to buy, no port used up, and nothing that can work loose and
+leave you walking over to the machine to reseat it.
+
+### Problem 2 — the graphics card has to do the squeezing, not the main processor
+
+Moving video across a network means squeezing it down first, like zipping a file
+before you email it. Two things in the computer can do that job: the **main
+processor**, or the **graphics card**.
+
+The graphics card has a dedicated chip built for exactly this. It is far faster
+and barely breaks a sweat. The main processor in this machine is old — hand it
+that job and the picture stutters while the machine heats up.
+
+**And here is the trap that cost hours.** The settings file says, in plain text,
+"use the graphics card". The machine can be using the processor anyway, because
+one system file is missing. Nothing complains. Nothing warns you. It writes a
+single line in a log nobody reads and quietly switches over. Everything looks
+like it is working — it is just slow and hot for no visible reason.
+
+So this project ships a health check that **refuses to believe the settings
+file**. It looks for two independent pieces of evidence instead: what the
+software actually loaded, and whether the graphics card is genuinely busy.
+
+### So what is this repository?
+
+It started as a copy of one machine's settings — useful to exactly one person.
+
+It is now a **tool that walks somebody else to the same place**, in three parts:
+
+1. **Before you start — a list of questions to answer, not commands to paste.**
+   Things like *"can this particular graphics card squeeze video at all?"* and
+   *"does the installer actually include the file that makes it work?"* You go
+   and look each one up. Every question on that list comes from a real mistake
+   that has already been made once.
+2. **While installing — scripts that put the files in place**, plus the health
+   check that proves it really worked.
+3. **Once it works — something that writes the manual for you.** This part
+   solves a problem everyone in this field has. A manual written once and never
+   updated does not go blank; it starts **lying to you confidently**. It
+   describes a machine that no longer exists, and you believe it, because it is
+   your own handwriting.
+
+   So this tool reads the machine as it is *right now* and writes a fresh manual
+   from it — leaving gaps exactly where the machine cannot answer for you:
+   *why did you choose this?*, *what has broken here before?* Those gaps are the
+   most valuable part when you come back in six months.
+
+### About privacy
+
+Your manual contains your machine's name, its addresses on the network, and its
+hardware ID. So it is **never uploaded**. It stays on your machine only.
+
+If you do want to show it to someone, there is a switch: it swaps every
+identifying detail for a stand-in word first. The example manual in this
+repository was made exactly that way.
+
+### In one sentence
+
+**This turns a computer with no monitor into a desktop you can pick up from an
+iPad anywhere, with the graphics card doing the heavy lifting instead of the
+processor, and no extra hardware to buy — and then it writes and maintains the
+manual for you.**
+
+---
+
+## The short technical version
+
 A working, reproducible configuration for running [Sunshine](https://github.com/LizardByte/Sunshine)
 as a **GPU-rendered remote desktop host** on a headless Linux box, streamed to
 [Moonlight](https://moonlight-stream.org/) clients (here: an iPad 10th gen over Tailscale).
@@ -39,6 +132,8 @@ made. See [The runbook builder](#the-runbook-builder).
 
 ## Contents
 
+- [What this actually does, in plain language](#what-this-actually-does-in-plain-language)
+- [The short technical version](#the-short-technical-version)
 - [Placeholders](#placeholders)
 - [Verified state](#verified-state)
 - [Architecture](#architecture)
