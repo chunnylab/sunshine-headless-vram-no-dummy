@@ -679,6 +679,10 @@ This stack has been torn down twice by unrelated system work. To rebuild: instal
   [placeholders](#placeholders) above. If you fork this and commit your own
   filled-in copies of `/etc` and `~/.config`, you are putting your host's
   addresses and MAC into a public repository — keep those in a private repo.
+- **Version numbers here are a dated snapshot, not a live inventory.** The
+  "Verified state" table records what was running on 2026-07-28 on one machine;
+  it says nothing about what any host is running today. Treat it as a worked
+  example, and keep your own host patched regardless of what this file says.
 - **Never commit** `sunshine_state.json` (web-UI password hash + salt + paired
   client certificates) or `credentials/` (pairing CA key). Both are in
   `.gitignore`; this repo has been checked and contains neither.

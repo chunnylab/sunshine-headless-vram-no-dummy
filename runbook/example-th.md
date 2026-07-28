@@ -1,7 +1,7 @@
 # RUNBOOK — Remote Desktop: iPad 10th gen → YOUR_HOSTNAME (headless NVIDIA + Sunshine)
 
 > **เอกสารนี้คือคู่มือปฏิบัติการ (runbook) ของระบบที่ "ทำงานได้แล้ว"**
-> คู่กับ [`remote-ipad-gen10-plan.md`](remote-ipad-gen10-plan.md) ซึ่งเก็บ *ประวัติการดีบัก/เหตุผลที่เลือกทาง*
+> คู่กับ [`../docs/build-plan-example-th.md`](../docs/build-plan-example-th.md) ซึ่งเก็บ *ประวัติการดีบัก/เหตุผลที่เลือกทาง*
 > — ไฟล์นี้ตอบว่า **"ระบบตอนนี้เป็นยังไง และต้องทำอะไรเมื่อจะแก้/อัปเดต/มันพัง"**
 >
 > สร้าง: 2026-07-18 | เครื่อง: `YOUR_HOSTNAME` | ผู้ใช้ระบบ: `YOUR_USER` (uid 1000)
@@ -342,7 +342,7 @@ sudo -u YOUR_USER env HOME=/home/YOUR_USER sunshine --creds YOUR_WEBUI_USER '<�
 
 ### 5.1 ⚠️ LAN IP ของเครื่องนี้ไม่คงที่ — เคยทำพังมาแล้วหลายครั้ง
 
-**ประวัติ IP:** `192.168.1.a` → `.b` → `.c` → `.d`(USB WiFi) → `.c`(wired) (DHCP lease 7 วัน ไม่มี reservation). **NIC เองก็ flip-flop**: wired `enp3s0` เป็น primary ปกติ แต่เคยสลับไป USB WiFi `YOUR_USB_WIFI_IFACE` (192.168.1.x) ช่วงสั้น ๆ 2026-07-19 แล้วกลับเป็น wired (USB WiFi ถูกถอดออก). ดู [[usb-wifi-adapter]] memory.
+**ประวัติ IP:** `192.168.1.a` → `.b` → `.c` → `.d`(USB WiFi) → `.c`(wired) (DHCP lease 7 วัน ไม่มี reservation). **NIC เองก็ flip-flop**: wired `enp3s0` เป็น primary ปกติ แต่เคยสลับไป USB WiFi `YOUR_USB_WIFI_IFACE` (192.168.1.x) ช่วงสั้น ๆ 2026-07-19 แล้วกลับเป็น wired (USB WiFi ถูกถอดออก).
 
 **ครั้งที่ 1 (ก่อน 2026-07-18):** IP ย้าย `.a`→`.b` ทำให้ `csrf_allowed_origins` ที่ยังชี้ `.a` พัง เข้า web UI ไม่ได้
 **ครั้งที่ 2 (2026-07-19 หลังรีบูต):** IP ย้าย `.b`→`.c` ทำให้ Moonlight บน iPad ที่จำ `.b` ไว้ **ค้างหน้า pairing แบบไม่มี error** — ขณะที่ web UI ขึ้น "paired สำเร็จ" เพราะ server รับ PIN ผ่าน tailnet ได้ตามปกติ **สองฝั่งคุยกันคนละที่อยู่**

@@ -2,8 +2,8 @@
 
 > **ไฟล์นี้คือ single source of truth ของงาน remote desktop นี้** — อ่าน/แก้ได้ตลอด กัน agent (และคน) ลืม
 > สร้าง: 2026-07-18 | ปรับปรุงล่าสุด: 2026-07-19
-> เครื่อง: `YOUR_HOSTNAME` (Linux, NVIDIA GTX 1650 SUPER, i3-4150) — ดู [[homelab-architecture]]
-> Memory ที่เกี่ยวข้อง: `sunshine-headless-setup.md` (บทเรียน+gotchas จากรอบก่อน)
+> เครื่อง: `YOUR_HOSTNAME` (Linux, NVIDIA GTX 1650 SUPER, i3-4150)
+> บันทึกบทเรียน/gotchas จากรอบก่อนเก็บแยกไว้นอก repo นี้
 >
 > 🔨 **UPDATE 2026-07-19:** stack ถูก teardown หมด → rebuild ใหม่ทั้งหมด (สำเร็จ).
 > - **บทเรียนใหม่:** เครื่องติดตั้ง driver compute-only → ขาด `libnvidia-encode.so.1` → NVENC fallback เป็น software encode โดยเงียบ (ดู runbook §3.3)
@@ -16,7 +16,7 @@
 
 - **เป้าหมาย:** remote เข้า Linux แบบ desktop ที่ render ด้วย **GPU** (offload CPU i3-4150 ที่อ่อน) ควบคุมจาก **iPad gen 10**
 - **Client หลัก:** iPad 10th gen (iPadOS) ผ่าน **Moonlight**
-- **เส้นทางหลัก:** remote จากนอกบ้านผ่าน **Tailscale** — stack: `iPad → Tailscale → router main → sub-router → Linux(wired enp3s0)`
+- **เส้นทางหลัก:** remote จากนอกบ้านผ่าน **Tailscale** — stack: `iPad → Tailscale → (ISP router → AP ชั้นใน) → Linux (wired)`
 - **ข้อจำกัดตายตัว:**
   - ❌ ไม่มีจอจริง และ **ไม่ใช้ dummy HDMI** (เคสไม่ฟิต) → ต้องใช้ virtual display
   - ✅ ต้อง GPU-rendered (ไม่เอา CPU software render แบบ VNC/xrdp)
@@ -36,7 +36,7 @@
 
 ### Host resolution ที่เลือก = **1180 × 820**
 - = 2360÷2 × 1640÷2 → Moonlight บน iPad **integer-scale 2×** พอดี → เต็มจอ ไม่มีขอบดำ, aspect ตรง, ตัวอักษรขนาดสบายตา (ไม่ต้องตั้ง OS scaling)
-- ตั้งผ่าน NVIDIA **MetaMode + Modeline** (ไม่พึ่ง EDID mode) — ดูรายละเอียดใน memory `sunshine-headless-setup.md`
+- ตั้งผ่าน NVIDIA **MetaMode + Modeline** (ไม่พึ่ง EDID mode)
 
 ---
 
@@ -101,7 +101,7 @@ Video streaming **ทำงานได้ดี** (คุมเมาส์/ค
 ยังเป็นไปได้ (แต่ลำดับรองจากข้อ 5):
 - Moonlight ขึ้น "network connection was lost" กลางการ pair
 - LAN ping ไป iPad: 0% loss แต่ **jitter สูงถึง 46ms** (mdev 8.4ms) ผ่าน WiFi
-- user เพิ่ง**เปลี่ยน network topology (ย้าย router + เพิ่ม sub-router)** ก่อนปัญหาเริ่ม
+- topology ฝั่งบ้านเพิ่งถูกเปลี่ยนก่อนปัญหาเริ่ม (เพิ่มอุปกรณ์เครือข่ายตัวกลาง)
 - **ต้องเช็ค:** sub-router เป็น bridge/repeater/AP mode แบบไหน? มี packet loss ตอนโหลดหนักไหม (ไม่ใช่แค่ idle ping)? ลอง client แบบต่อสาย LAN ล้วน?
 
 ---
@@ -115,7 +115,7 @@ Video streaming **ทำงานได้ดี** (คุมเมาส์/ค
 > log ขึ้น `CLIENT CONNECTED` + `Creating encoder [h264_nvenc]` **ไม่มี `Initial Ping Timeout`, ไม่มี `Hang detected`**
 > → สมมติฐานรอง "network instability" (§6) **ตกไป** — เส้นทาง Tailscale/sub-router ไม่ใช่ปัญหา
 >
-> 👉 **ไฟล์นี้เป็นบันทึกประวัติการดีบักแล้ว — สำหรับการใช้งาน/ดูแล/อัปเดต ให้ไปที่ [`remote-ipad-gen10-runbook.md`](remote-ipad-gen10-runbook.md)**
+> 👉 **ไฟล์นี้เป็นบันทึกประวัติการดีบักแล้ว — สำหรับการใช้งาน/ดูแล/อัปเดต ให้ไปที่ [`../runbook/example-th.md`](../runbook/example-th.md)**
 >
 > 🔴 **งานค้างสำคัญ: ยังไม่มี systemd unit — รีบูตแล้ว stack ตายหมด** (ดู runbook §6)
 
@@ -137,7 +137,7 @@ Video streaming **ทำงานได้ดี** (คุมเมาส์/ค
 </details>
 
 ### Phase 0 — Rebuild baseline (สภาพเครื่องตอนนี้ = สะอาด/ถอด Sunshine หมดแล้ว)
-- [ ] สร้าง headless display stack ใหม่ตามคู่มือ **Mark Hamilton** (`markhamilton.info/headless-nvidia-4k120hz-streaming-on-ubuntu-24-04`) + memory `sunshine-headless-setup.md`
+- [ ] สร้าง headless display stack ใหม่ตามคู่มือ **Mark Hamilton** (`markhamilton.info/headless-nvidia-4k120hz-streaming-on-ubuntu-24-04`)
   - Xorg :0 (root) + CustomEDID + **MetaMode/Modeline 1180×820** + xfce4 + Sunshine ผ่าน `desktop.service`
   - โหลด `uinput`, ทำ groups `input,video,render` เป็น static (usermod) — จำเป็นต่อ input injection
 - [ ] ติดตั้ง Sunshine — **ต้องเป็น `sunshine-ubuntu-26.04-amd64.deb` เท่านั้น**
