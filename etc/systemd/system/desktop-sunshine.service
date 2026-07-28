@@ -1,0 +1,22 @@
+# desktop-sunshine.service — Sunshine (Moonlight host) on :0, runs as YOUR_USER
+# Requires+PartOf desktop-xorg. 5s sleep lets xfce settle before binding capture.
+[Unit]
+Description=Sunshine (Moonlight host) on :0
+Requires=desktop-xorg.service
+After=desktop-xorg.service desktop-xfce.service
+PartOf=desktop-xorg.service
+Wants=user@1000.service
+
+[Service]
+Type=simple
+User=YOUR_USER
+Environment=DISPLAY=:0
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+ExecStartPre=/bin/sleep 5
+ExecStart=/usr/bin/sunshine
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

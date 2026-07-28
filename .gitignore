@@ -1,0 +1,19 @@
+# --- Never commit Sunshine secrets ---
+# sunshine_state.json holds the web-UI password hash + salt and the certificates
+# of every paired client. credentials/ holds the CA key used for pairing TLS.
+sunshine_state.json
+credentials/
+*.pem
+*.key
+
+# --- Logs / runtime noise ---
+*.log
+sunshine.log
+desktop-xorg.log
+
+# --- Local scratch ---
+*.bak
+*.bak-*
+*.orig
+*.swp
+.DS_Store

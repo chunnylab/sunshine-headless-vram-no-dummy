@@ -1,0 +1,16 @@
+# desktop-xorg.service — Xorg :0 headless @ 1180x820 (NVIDIA virtual display)
+# Rebuilt 2026-07-19. Runs as root (needs /dev/tty0 + mode probe on /dev/dri).
+# NOT enabled at boot by design — use `gui-on` alias. See runbook §6.
+[Unit]
+Description=Xorg :0 headless @ 1180x820 (NVIDIA virtual display)
+After=systemd-modules-load.service
+Wants=user@1000.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/Xorg :0 -config /etc/X11/xorg.conf.d/10-nvidia-headless.conf -noreset -logfile /var/log/desktop-xorg.log -verbose 3
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
