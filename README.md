@@ -1,4 +1,4 @@
-# Headless Sunshine on NVIDIA — no dummy HDMI plug, GPU/VRAM all the way
+# Headless Sunshine on NVIDIA: no dummy HDMI plug, GPU/VRAM all the way
 
 ## What this actually does, in plain language
 
@@ -7,43 +7,43 @@ at [The short technical version](#the-short-technical-version).*
 
 **The situation.** You have a computer with a decent graphics card sitting
 somewhere in your house, not plugged into any monitor. You want to use it from
-an iPad — the whole desktop, on the tablet, whether you are at home or out.
+an iPad, the whole desktop, on the tablet, whether you are at home or out.
 
 Simple enough to describe. Two things get in the way.
 
-### Problem 1 — a computer will not draw anything if it cannot find a monitor
+### Problem 1: a computer will not draw anything if it cannot find a monitor
 
 Computers are lazy about this. If nothing reports back as a screen, the machine
 never bothers to draw a picture at all. No picture means nothing to send to the
 iPad.
 
-The usual fix is to buy a **fake monitor** — a small plug, a few dollars, that
+The usual fix is to buy a **fake monitor**: a small plug, a few dollars, that
 goes into the HDMI port purely to tell the computer "there's a screen here",
 when there is nothing there at all.
 
 **This project does not use that plug.** Instead it tells the graphics card
 directly: *trust me, a screen is attached*. The card then draws the desktop into
-its own memory. That screen **exists only inside the graphics card** — it has no
-physical form anywhere — but everything works exactly as if it were real.
+its own memory. That screen **exists only inside the graphics card**: it has no
+physical form anywhere, but everything works exactly as if it were real.
 
 Why bother: nothing to buy, no port used up, and nothing that can work loose and
 leave you walking over to the machine to reseat it.
 
-### Problem 2 — the graphics card has to do the squeezing, not the main processor
+### Problem 2: the graphics card has to do the squeezing, not the main processor
 
 Moving video across a network means squeezing it down first, like zipping a file
 before you email it. Two things in the computer can do that job: the **main
 processor**, or the **graphics card**.
 
 The graphics card has a dedicated chip built for exactly this. It is far faster
-and barely breaks a sweat. The main processor in this machine is old — hand it
+and barely breaks a sweat. The main processor in this machine is old; hand it
 that job and the picture stutters while the machine heats up.
 
 **And here is the trap that cost hours.** The settings file says, in plain text,
 "use the graphics card". The machine can be using the processor anyway, because
 one system file is missing. Nothing complains. Nothing warns you. It writes a
 single line in a log nobody reads and quietly switches over. Everything looks
-like it is working — it is just slow and hot for no visible reason.
+like it is working; it is just slow and hot for no visible reason.
 
 So this project ships a health check that **refuses to believe the settings
 file**. It looks for two independent pieces of evidence instead: what the
@@ -51,25 +51,25 @@ software actually loaded, and whether the graphics card is genuinely busy.
 
 ### So what is this repository?
 
-It started as a copy of one machine's settings — useful to exactly one person.
+It started as a copy of one machine's settings, useful to exactly one person.
 
 It is now a **tool that walks somebody else to the same place**, in three parts:
 
-1. **Before you start — a list of questions to answer, not commands to paste.**
+1. **Before you start, a list of questions to answer, not commands to paste.**
    Things like *"can this particular graphics card squeeze video at all?"* and
    *"does the installer actually include the file that makes it work?"* You go
    and look each one up. Every question on that list comes from a real mistake
    that has already been made once.
-2. **While installing — scripts that put the files in place**, plus the health
+2. **While installing, scripts that put the files in place**, plus the health
    check that proves it really worked.
-3. **Once it works — something that writes the manual for you.** This part
+3. **Once it works, something that writes the manual for you.** This part
    solves a problem everyone in this field has. A manual written once and never
    updated does not go blank; it starts **lying to you confidently**. It
    describes a machine that no longer exists, and you believe it, because it is
    your own handwriting.
 
    So this tool reads the machine as it is *right now* and writes a fresh manual
-   from it — leaving gaps exactly where the machine cannot answer for you:
+   from it, leaving gaps exactly where the machine cannot answer for you:
    *why did you choose this?*, *what has broken here before?* Those gaps are the
    most valuable part when you come back in six months.
 
@@ -86,7 +86,7 @@ repository was made exactly that way.
 
 **This turns a computer with no monitor into a desktop you can pick up from an
 iPad anywhere, with the graphics card doing the heavy lifting instead of the
-processor, and no extra hardware to buy — and then it writes and maintains the
+processor, and no extra hardware to buy, and then it writes and maintains the
 manual for you.**
 
 ---
@@ -100,17 +100,17 @@ as a **GPU-rendered remote desktop host** on a headless Linux box, streamed to
 Two things make this build different from the usual guides:
 
 1. **No dummy HDMI dongle.** The display exists only inside the GPU. There is no
-   physical monitor, no EDID emulator plug, no `CustomEDID` blob — the NVIDIA X
+   physical monitor, no EDID emulator plug, no `CustomEDID` blob; the NVIDIA X
    driver is told to believe a digital flat panel is attached, and the framebuffer
    for it is allocated in **VRAM**.
 2. **The GPU does the whole pipeline.** VRAM holds the framebuffer, the NVIDIA DDX
    driver renders into it, and **NVENC** (`h264_nvenc` / `hevc_nvenc`) encodes the
-   stream. The CPU is never asked to render or to encode — which matters, because
+   stream. The CPU is never asked to render or to encode, which matters, because
    the host CPU here is an i3-4150 that would fall over doing software H.264.
 
-This is a **builder**, not a config dump. The configuration here is real — copied
+This is a **builder**, not a config dump. The configuration here is real, copied
 out of a working host's `/etc` and `~/.config` on 2026-07-28 with the stack
-verified live — but every identifier is a placeholder, and the repo's job is to
+verified live, but every identifier is a placeholder, and the repo's job is to
 get *your* host to the same place and then **write your runbook for you**:
 
 ```bash
@@ -121,7 +121,7 @@ DRY_RUN=1 ./scripts/install.sh   # preview, then run for real
 
 The generated runbook is gitignored. It holds your hostname, addresses and MAC,
 and it is for you. To publish one, `gen-runbook.sh --redact` swaps every
-identifier for a placeholder — which is exactly how the committed example was
+identifier for a placeholder, which is exactly how the committed example was
 made. See [The runbook builder](#the-runbook-builder).
 
 > **Thai version of this document: [`README-th.md`](README-th.md).**
@@ -161,7 +161,7 @@ made. See [The runbook builder](#the-runbook-builder).
 ## Placeholders
 
 Every identifier belonging to the original host was replaced before publishing.
-If a value below appears anywhere in this repo, it is a placeholder — not
+If a value below appears anywhere in this repo, it is a placeholder, not
 something that exists.
 
 | Placeholder | What it stood for | How to fill it in |
@@ -169,7 +169,7 @@ something that exists.
 | `YOUR_USER` | The Linux account Sunshine and xfce run as | `install.sh` substitutes the invoking user automatically |
 | `YOUR_HOSTNAME` | The host's hostname | `install.sh` substitutes `hostname` automatically |
 | `YOUR_TAILNET_IP` | The host's Tailscale address | `install.sh` substitutes `tailscale ip -4` when Tailscale is present |
-| `CLIENT_TAILNET_IP` | The iPad's Tailscale address | Documentation only — nothing reads it |
+| `CLIENT_TAILNET_IP` | The iPad's Tailscale address | Documentation only: nothing reads it |
 | `192.168.1.x`, `192.168.1.10/.11` | LAN addresses the DHCP lease landed on | Edit `csrf_allowed_origins` by hand |
 | `.a` `.b` `.c` `.d` | Distinct last octets in the "the IP moved again" war stories | Documentation only |
 | `YOUR_WEBUI_USER` | The Sunshine web-UI login name | Set with `sunshine --creds` |
@@ -180,7 +180,7 @@ something that exists.
 target user's real UID.
 
 The Xorg `BusID`, the resolution, the LAN entries in `csrf_allowed_origins`, and
-the `xrandr` output name in `apps.json` are **not** placeholders — they are this host's real, working values, and you must
+the `xrandr` output name in `apps.json` are **not** placeholders; they are this host's real, working values, and you must
 change them to match your own hardware. See [Installation](#installation).
 
 ---
@@ -192,7 +192,7 @@ Captured 2026-07-28 with the stack running and `scripts/healthcheck.sh` passing.
 | Component | Value |
 |---|---|
 | Host | `YOUR_HOSTNAME`, Ubuntu 26.04, kernel 7.0.0-28-generic |
-| CPU | Intel i3-4150 — *cannot* do software encode at usable quality |
+| CPU | Intel i3-4150: *cannot* do software encode at usable quality |
 | GPU | NVIDIA GeForce GTX 1650 SUPER (Turing TU116), 4 GB VRAM |
 | Driver | 595.71.05 (`nvidia-595-open`), CUDA 13.2 |
 | Sunshine | 2026.516.143833 (Ubuntu **26.04** `.deb`) |
@@ -205,7 +205,7 @@ Captured 2026-07-28 with the stack running and `scripts/healthcheck.sh` passing.
 | Audio | PipeWire + WirePlumber + pipewire-pulse, user units, linger on. Sunshine virtual sinks present; default sink `sink-sunshine-stereo`, RUNNING ✅ |
 | Transport | Tailscale, host `YOUR_TAILNET_IP` |
 | Client | iPad 10th gen (2360×1640), Moonlight iOS |
-| Boot target | `multi-user.target` — **no display manager, no desktop at boot** |
+| Boot target | `multi-user.target`: **no display manager, no desktop at boot** |
 
 The single most important line in the whole system is this one:
 
@@ -227,11 +227,11 @@ has silently failed. See [the trap](#2-gpu-encode-and-the-trap-that-silently-dis
 └───────────┬────────────┘
             │  H.264 / UDP   video 47998 · control 47999 · audio 48000
             │  over Tailscale (WireGuard).  Direct when on the same LAN,
-            │  DERP-relayed when out of the house — the real bandwidth ceiling.
+            │  DERP-relayed when out of the house – the real bandwidth ceiling.
             ▼
 ┌───────────────────────────────────────────────────────────────────┐
-│ YOUR_HOSTNAME     tailnet YOUR_TAILNET_IP  (stable — use this)    │
-│                   LAN 192.168.1.x         (DHCP — do NOT use)     │
+│ YOUR_HOSTNAME     tailnet YOUR_TAILNET_IP  (stable – use this)    │
+│                   LAN 192.168.1.x         (DHCP – do NOT use)     │
 │                                                                   │
 │  ┌─────────────────────────────────────────────────────────────┐  │
 │  │ desktop-sunshine.service   Sunshine 2026.516.143833          │  │
@@ -241,7 +241,7 @@ has silently failed. See [the trap](#2-gpu-encode-and-the-trap-that-silently-dis
 │                  │ NVENC (h264_nvenc)             │                │
 │                  ▼                                ▼                │
 │  ┌──────────────────────────┐   ┌──────────────────────────────┐  │
-│  │ GTX 1650 SUPER — 4 GB    │   │ desktop-xorg.service          │  │
+│  │ GTX 1650 SUPER – 4 GB    │   │ desktop-xorg.service          │  │
 │  │  · framebuffer in VRAM   │◄──┤  Xorg :0 @ 1552×1072          │  │
 │  │  · NVENC hardware encode │   │  Device: BusID PCI:1:0:0      │  │
 │  └──────────────────────────┘   │  ConnectedMonitor "DFP-0"     │  │
@@ -286,7 +286,7 @@ Option "MetaModes"         "DFP-0: 1552x1072R +0+0"
   Some documentation calls this option deprecated on newer drivers; it is
   **verified working on 595.71.05** on this exact hardware.
 - With no monitor there is no EDID, so every mode the driver would normally
-  validate against the EDID has to be waived — that is the long `ModeValidation`
+  validate against the EDID has to be waived, that is the long `ModeValidation`
   list. `AllowNonEdidModes` alone is not enough; each check refuses the mode for
   its own reason.
 - The mode itself comes from a hand-supplied **`Modeline`** produced by
@@ -298,11 +298,11 @@ Option "MetaModes"         "DFP-0: 1552x1072R +0+0"
   becomes unreachable while everything still *looks* fine.
 
 The `Virtual 1552 1072` line in the `Screen` section sizes the framebuffer, which
-the NVIDIA driver allocates **in VRAM**. `nvidia-smi` shows Xorg holding ~78 MiB —
-that is the desktop itself living on the graphics card.
+the NVIDIA driver allocates **in VRAM**. `nvidia-smi` shows Xorg holding ~78 MiB.
+That is the desktop itself living on the graphics card.
 
 **The multiple-of-8 rule.** NVIDIA rejects modes whose horizontal active is not a
-multiple of 8. The previous resolution on this host, 1180×820, is not — it needed
+multiple of 8. The previous resolution on this host, 1180×820, is not, it needed
 `NoWidthAlignmentCheck` *and* a hand-edited `hactive`. The current 1552×1072 is a
 multiple of 8 in both dimensions, so `cvt -r 1552 1072 60` gives a clean Modeline
 with no hand editing. `scripts/gen-modeline.sh` does this arithmetic for you.
@@ -318,13 +318,13 @@ min_log_level = info
 csrf_allowed_origins = https://YOUR_TAILNET_IP:47990, …
 ```
 
-- **`capture = x11`** — on NVIDIA the speed order is NvFBC > KMS > X11, and X11 is
+- **`capture = x11`**: on NVIDIA the speed order is NvFBC > KMS > X11, and X11 is
   the slowest of the three. It is chosen anyway because it is the most compatible,
   and because it was the value that fixed the original failure (below). For a
   desktop-productivity workload it is entirely adequate; there is no reason to
   churn it until latency is actually a complaint.
-- **`encoder = nvenc`** — hardware H.264/HEVC on the GPU's dedicated encode block.
-- **`csrf_allowed_origins`** — Sunshine ≥ v2026.516 rejects web-UI requests from
+- **`encoder = nvenc`**: hardware H.264/HEVC on the GPU's dedicated encode block.
+- **`csrf_allowed_origins`**: Sunshine ≥ v2026.516 rejects web-UI requests from
   any origin not listed here. Every address you might type must be present:
   tailnet IP, hostname, `localhost`, and any LAN IP the DHCP lease might land on.
 
@@ -333,7 +333,7 @@ csrf_allowed_origins = https://YOUR_TAILNET_IP:47990, …
 > If `libnvidia-encode.so.1` is missing, Sunshine logs `Cannot load
 > libnvidia-encode.so.1` → `Encoder [nvenc] failed` and **silently falls back to
 > `libx264` on the CPU**. Ports still listen, resolution is still right, capture
-> still works, streaming still "works" — just at a fraction of the quality with
+> still works, streaming still "works", just at a fraction of the quality with
 > the CPU pinned.
 >
 > This happens when the driver was installed **compute-only** (e.g.
@@ -352,7 +352,7 @@ csrf_allowed_origins = https://YOUR_TAILNET_IP:47990, …
 > #  bad:   Found H.264 encoder: libx264 [software]
 > ```
 > `scripts/healthcheck.sh` asserts this, plus that the `sunshine` process appears
-> in `nvidia-smi`'s process list — the second, independent proof that the encode
+> in `nvidia-smi`'s process list, the second, independent proof that the encode
 > is really happening on the GPU.
 
 ### 3. Headless by default, desktop on demand
@@ -368,7 +368,7 @@ Three systemd units in `etc/systemd/system/`:
 The design decisions worth keeping:
 
 - **All three are `disabled`, not `enabled`.** The machine boots to
-  `multi-user.target` — a CLI. The desktop stack is started only when someone
+  `multi-user.target`, a CLI. The desktop stack is started only when someone
   actually wants to stream, saving roughly 500 MiB of RAM the rest of the time.
   `gui-on` starts it; passwordless sudo makes that a one-word command.
 - **`PartOf=desktop-xorg.service`** on xfce and sunshine means stopping Xorg
@@ -428,7 +428,7 @@ The design decisions worth keeping:
 
 **Not in this repo, deliberately:**
 
-- `runbook/RUNBOOK*.md` and `docs/build-plan.md` — the filled-in versions carry
+- `runbook/RUNBOOK*.md` and `docs/build-plan.md`, the filled-in versions carry
   your hostname, addresses, and MAC. They stay on your machine.
 - `~/.config/sunshine/sunshine_state.json` (web-UI password hash, salt, and the
   certificate of every paired client) and `~/.config/sunshine/credentials/` (the
@@ -448,7 +448,7 @@ installed (`595` here):
 sudo apt-get install -y xserver-xorg-core xserver-xorg-video-nvidia-595 \
                         xserver-xorg-input-libinput x11-xserver-utils
 
-# THE ONES THAT ARE EASY TO MISS — without these, NVENC silently falls back to CPU
+# THE ONES THAT ARE EASY TO MISS – without these, NVENC silently falls back to CPU
 sudo apt-get install -y libnvidia-encode-595 libnvidia-decode-595
 
 # Desktop
@@ -484,16 +484,16 @@ sudo ./scripts/install.sh
 `install.sh` copies the configs into place (backing up anything it overwrites to
 `<file>.bak-<timestamp>`), runs `daemon-reload`, appends the `source` line for the
 shell helpers to `~/.bashrc`, and enables linger. It **does not** install
-packages and **does not** `systemctl enable` anything — headless-by-default is
+packages and **does not** `systemctl enable` anything, headless-by-default is
 the point.
 
 Then adapt three things to your machine:
 
-1. **`BusID`** in `10-nvidia-headless.conf` — find yours with `lspci | grep -i nvidia`
+1. **`BusID`** in `10-nvidia-headless.conf`, find yours with `lspci | grep -i nvidia`
    and convert `01:00.0` → `PCI:1:0:0`.
-2. **Resolution** — `Modeline`, `MetaModes`, `Modes`, and `Virtual` must all agree.
+2. **Resolution**: `Modeline`, `MetaModes`, `Modes`, and `Virtual` must all agree.
    Use `./scripts/gen-modeline.sh <client-width> <client-height> [scale]`.
-3. **`csrf_allowed_origins`** in `sunshine.conf` — your tailnet IP, hostname, and
+3. **`csrf_allowed_origins`** in `sunshine.conf`, your tailnet IP, hostname, and
    plausible LAN IPs.
 
 Finally:
@@ -514,7 +514,7 @@ the web UI at `https://<tailnet-ip>:47990`.
 
 ## The runbook builder
 
-A runbook written once and never regenerated becomes a liability — it describes a
+A runbook written once and never regenerated becomes a liability, it describes a
 machine that no longer exists, confidently. So this repo generates yours from the
 live host instead.
 
@@ -526,17 +526,17 @@ document, not a checklist of commands**. Copy it to `docs/build-plan.md`
 
 | | Question you must answer by searching |
 |---|---|
-| R1 | What can this exact GPU SKU's encode block do — which codecs, which generation, is it fused off? |
+| R1 | What can this exact GPU SKU's encode block do: which codecs, which generation, is it fused off? |
 | R2 | Which package provides `libnvidia-encode.so.1`, and does your chosen metapackage pull it? |
 | R3 | Is the fastest capture backend available on a consumer card without patching? |
 | R4 | What is the client's native panel resolution, and what host resolution does that imply? |
 | R5 | Which distro build of the host software links against the libraries you actually have? |
-| R6 | What is the **relayed** bandwidth of your transport — not the direct-path figure? |
+| R6 | What is the **relayed** bandwidth of your transport: not the direct-path figure? |
 | R7 | Does the host have a stable address to pair against? |
 
 Every one of those has a real failure behind it. R2 in particular cost the
 reference build hours: a compute-only driver install gives working CUDA, working
-`nvidia-smi`, and no encoder — and the fallback to CPU encoding announces itself
+`nvidia-smi`, and no encoder, and the fallback to CPU encoding announces itself
 in exactly one log line.
 
 A worked example is in [`docs/build-plan-example-th.md`](docs/build-plan-example-th.md) (Thai).
@@ -549,9 +549,9 @@ A worked example is in [`docs/build-plan-example-th.md`](docs/build-plan-example
 ./scripts/gen-runbook.sh --redact     # every identifier -> placeholder
 ```
 
-It probes the host — CPU, GPU, driver, PCI address converted to Xorg `BusID`
+It probes the host, CPU, GPU, driver, PCI address converted to Xorg `BusID`
 form, Xorg config vs. live resolution, Sunshine version, configured *and actually
-loaded* encoder, unit states, ports, audio, network, firewall, package versions —
+loaded* encoder, unit states, ports, audio, network, firewall, package versions,
 and embeds a full `healthcheck.sh` run. Run it with the stack up.
 
 Two things it will not do:
@@ -559,7 +559,7 @@ Two things it will not do:
 - **It will not run `sunshine --version`.** Any second Sunshine process truncates
   the running service's log, including the encoder lines. Version comes from `dpkg`.
 - **It will not invent prose.** The template leaves `FILL` blocks where a fact
-  cannot be probed — why this resolution, what has bitten you here, what is still
+  cannot be probed, why this resolution, what has bitten you here, what is still
   unverified. Those are the parts worth reading in six months, and only you can
   write them. The script tells you how many are left.
 
@@ -568,7 +568,7 @@ Two things it will not do:
 `--redact` rewrites the output in the same placeholder vocabulary the configs use:
 hostname, username, NIC MAC, tailnet and RFC1918 addresses, `wlx…` interface names
 (which embed their own MAC), and **other machines' tailnet names**, which otherwise
-arrive via the health-check output. That last one is easy to miss — your runbook
+arrive via the health-check output. That last one is easy to miss, your runbook
 can leak somebody else's device name without mentioning your own.
 
 [`runbook/example-th.md`](runbook/example-th.md) is what a mature runbook looks
@@ -587,7 +587,7 @@ Source `shell/gui-functions.sh` from `~/.bashrc` (the installer does this) and:
 | `gui-on` | Start Xorg → xfce → Sunshine, wait 8 s, print status |
 | `gui-off` | Stop `desktop-xorg`; xfce and Sunshine cascade down via `PartOf=` |
 | `gui-status` | Units, resolution, listening ports, capture/encoder, GPU usage |
-| `gui-restart` | Restart Sunshine only — leaves Xorg and xfce running. The most-used command. |
+| `gui-restart` | Restart Sunshine only: leaves Xorg and xfce running. The most-used command. |
 | `gui-log [n]` | Last `n` (default 30) lines of all `desktop-*` units this boot |
 
 These are **shell functions**, so they exist only in an interactive shell. In a
@@ -611,7 +611,7 @@ The iPad 10th gen is 2360×1640.
 |---|---|---|
 | 1180×820 | exactly **2×** integer | Pixel-perfect, largest UI, least workspace. Width is not a multiple of 8 → needs a hand-edited `hactive`. |
 | **1552×1072** ← current | ≈1.52× | ~1.7× the workspace of 1180×820, UI elements ~0.76× the size. Both dimensions multiples of 8, so `cvt -r` gives a clean Modeline. Aspect 1.448 vs the iPad's 1.439. |
-| 1920×1320 | ≈1.23× | Most workspace, elements ~0.61× — too small to read comfortably on a 10.9″ panel. |
+| 1920×1320 | ≈1.23× | Most workspace, elements ~0.61×: too small to read comfortably on a 10.9″ panel. |
 
 1552×1072 is the arithmetic midpoint of the other two, rounded to multiples of 8.
 DPI stays at 96 with no OS-level scaling.
@@ -624,7 +624,7 @@ To compute your own:
 ```
 
 It prints the `Monitor`, `MetaModes`, `Modes`, and `Virtual` lines ready to paste.
-Change **all four** together or Xorg will start at the wrong size — then restart
+Change **all four** together or Xorg will start at the wrong size, then restart
 the whole stack (`gui-off && gui-on`), not just Sunshine.
 
 ---
@@ -634,7 +634,7 @@ the whole stack (`gui-off && gui-on`), not just Sunshine.
 The binding constraint is **not** the host and **not** the LAN. On a wired gigabit
 link at home, the local network is irrelevant. Away from home, the traffic goes
 through a **Tailscale DERP relay**, which community reports put at roughly
-**2–15 Mbps** — below even a cheap USB WiFi adapter.
+**2–15 Mbps**: below even a cheap USB WiFi adapter.
 
 | Setting | Value | Why |
 |---|---|---|
@@ -671,11 +671,11 @@ accepted as the ceiling and the bitrate is tuned to fit under it.
 
 Seven sections, exit code 1 if anything fails:
 
-1. All three units active (if not, it says so and exits 0 — stopped is a normal state)
+1. All three units active (if not, it says so and exits 0, stopped is a normal state)
 2. Resolution matches what the Xorg config asks for; a virtual output is connected
 3. All four Sunshine ports listening
 4. **`h264_nvenc [nvenc]`, not `libx264 [software]`**; capture backend is X11
-5. `sunshine` and `Xorg` both hold VRAM in `nvidia-smi` — independent proof of GPU work
+5. `sunshine` and `Xorg` both hold VRAM in `nvidia-smi`, independent proof of GPU work
 6. PipeWire user units active, linger enabled
 7. Tailnet IP present; paired peers listed
 
@@ -689,7 +689,7 @@ Healthy output ends with `All checks passed.`
 
 | Message | Reality |
 |---|---|
-| `Couldn't release NvFBC context from current thread` | Emitted while probing encoders at startup. [LizardByte#363](https://github.com/LizardByte/Sunshine/issues/363) — safe to ignore. |
+| `Couldn't release NvFBC context from current thread` | Emitted while probing encoders at startup. [LizardByte#363](https://github.com/LizardByte/Sunshine/issues/363): safe to ignore. |
 | `Could not open codec [av1_nvenc]` / `Provided device doesn't support required NVENC features` | Turing TU116 has no AV1 encoder. Correct hardware behaviour; H.264/HEVC are used. |
 | `cuda::cuda_t doesn't support any format other than AV_PIX_FMT_NV12` | Part of the same probe. |
 | `// Testing for available encoders, this may generate errors… //` | Sunshine saying so itself. |
@@ -698,19 +698,19 @@ Healthy output ends with `All checks passed.`
 
 | Symptom | Check |
 |---|---|
-| 🔴 `Found H.264 encoder: libx264 [software]` | `libnvidia-encode-<ver>` is missing — install it and `gui-restart`. Looks fine, runs on CPU. |
+| 🔴 `Found H.264 encoder: libx264 [software]` | `libnvidia-encode-<ver>` is missing: install it and `gui-restart`. Looks fine, runs on CPU. |
 | Moonlight cannot find the host | `ss -tuln \| grep 47989`. Did you run `gui-on`? |
-| Moonlight hangs on pairing, web UI says it succeeded | Wrong IP — use the tailnet IP, not a stale LAN IP |
+| Moonlight hangs on pairing, web UI says it succeeded | Wrong IP: use the tailnet IP, not a stale LAN IP |
 | Web UI 401, or the browser refuses | Wrong credentials, or your origin is missing from `csrf_allowed_origins` |
 | `gui-on: command not found` | Shell functions live in `.bashrc`; `source ~/.bashrc`, or use `systemctl` in scripts |
 | `gui-on` stops to ask for a sudo password | Passwordless sudo is gone; run `sudo -v` first |
 | Connects but the screen is black | `DISPLAY=:0 xrandr` shows the right size? Is xfce4-session alive? Is the encoder nvenc? |
 | `Initial Ping Timeout` returns | Is `capture` still `x11`? Is there a `Creating encoder [h264_nvenc]` in the session log? |
-| Stuttering / poor image away from home | `tailscale status \| grep ipad` — if it says `relay`, you are under the DERP cap. Lower bitrate to 2000–3000, 30 fps, H.264. |
+| Stuttering / poor image away from home | `tailscale status \| grep ipad`: if it says `relay`, you are under the DERP cap. Lower bitrate to 2000–3000, 30 fps, H.264. |
 | No audio | `systemctl --user is-active pipewire wireplumber pipewire-pulse`; `pactl list short sinks`; confirm the Sunshine unit sets `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS` |
 | Blurry, or black bars on the client | The mode got rounded (e.g. 1180 → 1184). Check the Modeline and `NoWidthAlignmentCheck`. |
-| Xorg will not start | `/var/log/desktop-xorg.log` — usually a wrong `BusID` or a rejected mode |
-| After a reboot `gui-on` does nothing | `journalctl -u desktop-xorg -b \| tail -40` — often `user@1000.service` not up yet |
+| Xorg will not start | `/var/log/desktop-xorg.log`: usually a wrong `BusID` or a rejected mode |
+| After a reboot `gui-on` does nothing | `journalctl -u desktop-xorg -b \| tail -40`: often `user@1000.service` not up yet |
 
 ### Where the logs are
 
@@ -738,7 +738,7 @@ Download the new **Ubuntu 26.04** `.deb`, `apt-get install ./…`, then `gui-res
 and run the health check. `~/.config/sunshine/` is not touched by the upgrade, so
 credentials and paired clients survive.
 
-### Updating the NVIDIA driver — the highest-risk operation here
+### Updating the NVIDIA driver: the highest-risk operation here
 
 A driver update can:
 
@@ -773,7 +773,7 @@ This stack has been torn down twice by unrelated system work. To rebuild: instal
   hostname, username, and the NIC MAC were replaced with the
   [placeholders](#placeholders) above. If you fork this and commit your own
   filled-in copies of `/etc` and `~/.config`, you are putting your host's
-  addresses and MAC into a public repository — keep those in a private repo.
+  addresses and MAC into a public repository; keep those in a private repo.
 - **Version numbers here are a dated snapshot, not a live inventory.** The
   "Verified state" table records what was running on 2026-07-28 on one machine;
   it says nothing about what any host is running today. Treat it as a worked
@@ -783,7 +783,7 @@ This stack has been torn down twice by unrelated system work. To rebuild: instal
   `.gitignore`; this repo has been checked and contains neither.
 - Sunshine binds all four TCP ports to `0.0.0.0`, but **ufw is active** on this
   host and permits only the `tailscale0` interface plus SSH from the LAN subnet.
-  The web UI is therefore reachable over the tailnet only — which is the intent.
+  The web UI is therefore reachable over the tailnet only, which is the intent.
   If you deploy this elsewhere, replicate that firewall posture; an unfirewalled
   Sunshine web UI on a LAN is a remote-desktop login prompt for the whole subnet.
 - The web UI serves a self-signed certificate. Browser warnings are expected;
@@ -800,14 +800,14 @@ they are drift and papercuts, listed so they are not rediscovered from scratch.
 
 | # | Finding | Impact | Status in this repo |
 |---|---|---|---|
-| 1 | ~~`apps.json` → "Low Res Desktop" targeted a nonexistent `HDMI-1`.~~ | — | **Fixed 2026-07-28.** Two bugs, not one: the output name was wrong (this host has `DVI-D-0`), *and* the `undo` restored `1920x1200` — so if it had ever run, it would have left the desktop at the wrong size and broken the client's scaling. Now `DVI-D-0` with `undo` restoring the configured `1552x1072R`. The output name is host-specific; change it for yours. |
-| 2 | `apps.json` → "Steam Big Picture" is present but Steam is not installed. | Dead entry in the client's app list. | Left as-is at the operator's request — Steam is not used here, and the entry is harmless. |
-| 3 | The old `~/.bashrc` `gui-status` printed `expect 1180x820`, stale since the resolution moved to 1552×1072 on 2026-07-28. | Misleading health output. | **Fixed** — `shell/gui-functions.sh` reads the expected size out of the Xorg config instead of hardcoding it. |
-| 4 | `/etc/X11/xorg.conf.d/10-nvidia-headless.conf.bak-20260727` is sitting in the live config directory. | Harmless — Xorg only auto-reads `*.conf`, and the unit passes `-config` explicitly anyway. Still clutter. | Excluded via `.gitignore`. |
+| 1 | ~~`apps.json` → "Low Res Desktop" targeted a nonexistent `HDMI-1`.~~ | – | **Fixed 2026-07-28.** Two bugs, not one: the output name was wrong (this host has `DVI-D-0`), *and* the `undo` restored `1920x1200`, so if it had ever run, it would have left the desktop at the wrong size and broken the client's scaling. Now `DVI-D-0` with `undo` restoring the configured `1552x1072R`. The output name is host-specific; change it for yours. |
+| 2 | `apps.json` → "Steam Big Picture" is present but Steam is not installed. | Dead entry in the client's app list. | Left as-is at the operator's request: Steam is not used here, and the entry is harmless. |
+| 3 | The old `~/.bashrc` `gui-status` printed `expect 1180x820`, stale since the resolution moved to 1552×1072 on 2026-07-28. | Misleading health output. | **Fixed**: `shell/gui-functions.sh` reads the expected size out of the Xorg config instead of hardcoding it. |
+| 4 | `/etc/X11/xorg.conf.d/10-nvidia-headless.conf.bak-20260727` is sitting in the live config directory. | Harmless: Xorg only auto-reads `*.conf`, and the unit passes `-config` explicitly anyway. Still clutter. | Excluded via `.gitignore`. |
 | 5 | `runbook/example-th.md` still describes 1180×820 throughout. | The runbook contradicts the running system. | Kept verbatim as a historical document; this README is authoritative on resolution. |
 | 6 | `sunshine.log` has no rotation. | Unbounded growth over long uptimes. | Documented under [Maintenance](#maintenance). |
-| 7 | ~~Boot persistence never tested.~~ | — | **Closed 2026-07-28.** The host rebooted on 2026-07-26, nine days after the units were written; the stack came up 97 seconds later, on demand. That is both halves proven at once: the units survive a reboot, and they did *not* auto-start, which is the intended behaviour. |
-| 8 | ~~End-to-end audio never confirmed.~~ | — | **Closed 2026-07-28.** Confirmed working by the operator during a real session, and corroborated on the host: Sunshine's virtual sinks exist and `sink-sunshine-stereo` is the default sink in state `RUNNING` — not the `auto_null` fallback the earlier notes described. |
+| 7 | ~~Boot persistence never tested.~~ | – | **Closed 2026-07-28.** The host rebooted on 2026-07-26, nine days after the units were written; the stack came up 97 seconds later, on demand. That is both halves proven at once: the units survive a reboot, and they did *not* auto-start, which is the intended behaviour. |
+| 8 | ~~End-to-end audio never confirmed.~~ | – | **Closed 2026-07-28.** Confirmed working by the operator during a real session, and corroborated on the host: Sunshine's virtual sinks exist and `sink-sunshine-stereo` is the default sink in state `RUNNING`, not the `auto_null` fallback the earlier notes described. |
 
 Everything else checked clean: three units active, 1552×1072 live and matching the
 config, four ports listening, `h264_nvenc [nvenc]` confirmed, `Xorg` (78 MiB) and
@@ -827,19 +827,19 @@ Recorded so they are not relitigated.
 | **NvFBC capture** (fastest option) | NVIDIA locks NvFBC to Quadro/datacenter cards. A GTX 1650 SUPER needs [`keylase/nvidia-patch`](https://github.com/keylase/nvidia-patch), which is wiped by every driver update. `capture = x11` is fast enough for a desktop; this is also the most likely cause of the original "video encoder never starts" failure. |
 | **A display manager (lightdm/gdm)** | Would start a desktop at boot, defeating headless-by-default. `lightdm` is not installed; the default target is `multi-user.target`. |
 | **Sunshine's packaged user unit** | Bound to `graphical-session.target`, which does not exist without a display manager. Leave it disabled. |
-| **VNC / xrdp** | CPU rendering — the opposite of this design's requirement. |
+| **VNC / xrdp** | CPU rendering: the opposite of this design's requirement. |
 | **Parsec** | No iOS client. |
 | **RustDesk** | Weaker pipeline for this use case. |
-| **Blaming the network** | Already disproved. The original `Initial Ping Timeout` failure had audio UDP flowing while video (47998) and control (47999) carried nothing — because the server never created a video encoder at all. Audio-off, lower bitrate, ufw, and bypassing Tailscale were each tested and each changed nothing. `capture = x11` fixed it immediately. |
+| **Blaming the network** | Already disproved. The original `Initial Ping Timeout` failure had audio UDP flowing while video (47998) and control (47999) carried nothing, because the server never created a video encoder at all. Audio-off, lower bitrate, ufw, and bypassing Tailscale were each tested and each changed nothing. `capture = x11` fixed it immediately. |
 
 ---
 
 ## References
 
-- [Sunshine (LizardByte)](https://github.com/LizardByte/Sunshine) — host software
-- [Moonlight](https://moonlight-stream.org/) — clients
-- [LizardByte/Sunshine#363](https://github.com/LizardByte/Sunshine/issues/363) — the benign NvFBC context message
-- [keylase/nvidia-patch](https://github.com/keylase/nvidia-patch) — NvFBC unlock, if ever needed
-- [NVIDIA Linux driver README — Xorg options](https://download.nvidia.com/XFree86/Linux-x86_64/595.71.05/README/xconfigoptions.html) — `ConnectedMonitor`, `ModeValidation`, `MetaModes`
-- [Tailscale DERP relay servers](https://tailscale.com/kb/1232/derp-servers) — the real bandwidth ceiling away from home
-- [`runbook/example-th.md`](runbook/example-th.md) — the long-form Thai operations runbook
+- [Sunshine (LizardByte)](https://github.com/LizardByte/Sunshine): host software
+- [Moonlight](https://moonlight-stream.org/): clients
+- [LizardByte/Sunshine#363](https://github.com/LizardByte/Sunshine/issues/363): the benign NvFBC context message
+- [keylase/nvidia-patch](https://github.com/keylase/nvidia-patch): NvFBC unlock, if ever needed
+- [NVIDIA Linux driver README, Xorg options](https://download.nvidia.com/XFree86/Linux-x86_64/595.71.05/README/xconfigoptions.html): `ConnectedMonitor`, `ModeValidation`, `MetaModes`
+- [Tailscale DERP relay servers](https://tailscale.com/kb/1232/derp-servers): the real bandwidth ceiling away from home
+- [`runbook/example-th.md`](runbook/example-th.md): the long-form Thai operations runbook
