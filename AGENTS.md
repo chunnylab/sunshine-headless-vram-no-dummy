@@ -2,7 +2,7 @@
 
 This repo is a **builder**, not a config dump. It carries the configuration
 shape, the tooling, and the hard-won knowledge for standing up a headless
-Sunshine host that renders and encodes entirely on an NVIDIA GPU — no dummy HDMI
+Sunshine host that renders and encodes entirely on an NVIDIA GPU no dummy HDMI
 plug, no CPU encoding. Nothing here describes a machine that must exist; every
 identifier is a placeholder.
 
@@ -12,7 +12,7 @@ identifier is a placeholder.
    copy it to `docs/build-plan.md` (gitignored), and answer R1–R7 **by searching
    the web** for the actual hardware and packaging facts. Record the source for
    each answer. Do not infer a GPU's encoder capabilities from its price bracket
-   or its family name — check the SKU. Most of the expensive failures behind this
+   or its family name: check the SKU. Most of the expensive failures behind this
    repo were assumptions that a two-minute search would have killed.
 2. **Install.** `DRY_RUN=1 ./scripts/install.sh` first, then for real. It
    substitutes placeholders (user, hostname, tailnet IP, UID) automatically and
@@ -21,11 +21,11 @@ identifier is a placeholder.
    are host-specific and must be changed by hand. `./scripts/gen-modeline.sh`
    computes a valid resolution and Modeline from the client's panel size.
 4. **Verify.** `./scripts/healthcheck.sh` must exit 0. Read section 4 of its
-   output specifically — a stack can be fully "running" while encoding on the CPU.
+   output specifically: a stack can be fully "running" while encoding on the CPU.
 5. **Generate the runbook.** `./scripts/gen-runbook.sh` (add `--lang th` for Thai).
 6. **Fill in the FILL blocks.** The generator probes facts; it cannot write down
-   why a choice was made. Sections 0 and 12 — "what has bitten you here" and
-   "what is still unverified" — are the ones that pay off later.
+   why a choice was made. Sections 0 and 12: "what has bitten you here" and
+   "what is still unverified" are the ones that pay off later.
 
 ## Rules
 
@@ -38,7 +38,7 @@ identifier is a placeholder.
   pairing CA key. Both are gitignored; do not add either, in any form, including
   excerpts.
 - **Do not run `sunshine --version`** while the service is up. Any second Sunshine
-  process truncates the running service's log — including the encoder lines you
+  process truncates the running service's log: including the encoder lines you
   need to verify the build. Use `dpkg -l sunshine`.
 - **Verify GPU encode from the log, never from the config.** `encoder = nvenc`
   being present proves nothing; the log line naming the encoder that was actually
@@ -60,11 +60,11 @@ identifier is a placeholder.
 | `scripts/gen-modeline.sh` | Resolution + Modeline arithmetic (multiple-of-8 rule) |
 | `scripts/gen-runbook.sh` | Probe the host, fill the runbook template |
 | `runbook/template.md`, `template-th.md` | Runbook skeletons with `{{TOKEN}}` slots |
-| `runbook/example-generated.md` | Raw `gen-runbook.sh --redact` output — what the generator produces before anyone answers a FILL prompt |
-| `runbook/example-th.md` | A real, filled-in runbook after months of use (redacted) — read it for depth |
+| `runbook/example-generated.md` | Raw `gen-runbook.sh --redact` output what the generator produces before anyone answers a FILL prompt |
+| `runbook/example-th.md` | A real, filled-in runbook after months of use (redacted): read it for depth |
 | `docs/build-plan-template.md` | The R1–R7 research requirements |
 | `docs/build-plan-example-th.md` | The reference build's plan, as a worked example |
 
 The two Thai examples are the most useful things in the repo for calibrating
 *how much detail a good runbook carries*. Read `runbook/example-th.md` before
-writing one — it is a genuine operational document, not a demo.
+writing one: it is a genuine operational document, not a demo.
